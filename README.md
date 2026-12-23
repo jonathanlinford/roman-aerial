@@ -1,20 +1,43 @@
 # Roman Aerial
 
-A 30-minute flight through the center of the Milky Way for the macOS lock screen. On unlock, Apple’s Aerials player slows the motion to a stop and leaves that view on your desktop.
+I wanted to see how much of [this picture of the Milky Way](https://science.nasa.gov/asset/roman/galactic-center/) would fit on a 4K screen. Turns out the Nancy Grace Roman Space Telescope got about 1,267 screens' worth of pixels in that one image.
 
-Every star comes from [one 10.5-gigapixel mosaic](https://science.nasa.gov/asset/roman/galactic-center/) by NASA’s Nancy Grace Roman Space Telescope. The camera follows a continuous loop in **4K at 60 fps with 10-bit HDR**.
+So I made one of those Mac wallpapers that slowly pans and zooms while your computer's locked. When you log in, it slows to a stop and whatever part of the picture you're looking at becomes your wallpaper.
+
+I made the first loop five minutes long. That felt way too short, so this one's 30 minutes. It's 4K at 60 fps with 10-bit HDR.
+
+[**Download for Mac**](https://github.com/jonathanlinford/roman-aerial/releases/download/v1.0.0/Roman-Aerial-Mac.zip) · [Interactive map](https://jonathanlinford.github.io/roman-aerial/) · [Preview 12 frames](docs/sequence.png)
 
 [![Map of the 30-minute flight through the Galactic Center. The cyan path passes the golden core at 02:55, a dark dust lane at 06:55, a blue-white star at 11:32, an amber star at 16:11, a blue star field at 21:55 and twin clusters at 26:10.](docs/flight-path.png)](https://jonathanlinford.github.io/roman-aerial/)
 
-The cyan line tracks the center of the frame. The dashed rectangle is the opening view. Each small gold box shows the entire 4K frame at the closest approach.
+Those little gold boxes are the size of the whole screen when you're zoomed all the way in. The dashed box is where you start. The blue line follows the center of the screen.
 
-[Explore the interactive flight map](https://jonathanlinford.github.io/roman-aerial/) · [View the full-size PNG](docs/flight-path.png)
+[Click around the map](https://jonathanlinford.github.io/roman-aerial/) or hit Play 30× to see the whole route in a minute. You can also save the [PNG](docs/flight-path.png) or [open the map offline](docs/index.html).
 
-Select a landmark, drag the timeline, or play the whole trip in one minute at 30×. The [standalone map](docs/index.html) also works offline.
+## Get the movie
 
-## Render the movie
+[Grab the zip](https://github.com/jonathanlinford/roman-aerial/releases/download/v1.0.0/Roman-Aerial-Mac.zip), unzip it somewhere you want to keep it, and run `Download.command`. If you're already in Terminal, `python3 download.py` does the same thing.
 
-Use an Apple silicon Mac with the Xcode Command Line Tools, Python 3, a network connection, and about 20 GB of free space. The renderer requires Metal and a hardware HEVC Main 10 encoder with temporal layers. Development used macOS 27.2.1 on an M5 Pro.
+The movie's 12.44 GB, so I had to split it into [12 parts](https://github.com/jonathanlinford/roman-aerial/releases/tag/v1.0.0). The downloader puts them back together and checks the SHA-256 of each part and the finished movie. Run it again if the download gets interrupted. You'll need Python 3.9+, curl and about 16 GB of free space.
+
+If you just want to watch it, open `Renderer/Roman-30.mov` in QuickTime. Downloading it leaves your wallpaper alone.
+
+## Use it as an Aerial
+
+This part's experimental. I built it for macOS 27. Apple doesn't have a public way to add your own Aerial, so the installer edits your user account's wallpaper catalog. A macOS update could undo that or change how it works.
+
+You'll need Xcode Command Line Tools. The installer expects your wallpaper and screen saver to be linked, with the same settings across displays and Spaces.
+
+1. Close System Settings and run `./Install.command` from the folder you unzipped. It'll back up your settings, make a thumbnail, set Roman as your wallpaper and screen saver, and restart the wallpaper processes.
+2. Press Control–Command–Q to lock your Mac. Give it a few seconds, then log back in.
+
+Leave the folder where it is while you're using the wallpaper. You don't need an admin password, and nothing gets added to your login items.
+
+To take it off, run `./Restore.command`. If you're still using Roman, it'll switch you back to your old wallpaper. The backups are in `~/Library/Application Support/Roman Aerial/`.
+
+## Render the movie yourself
+
+I used an M5 Pro running macOS 27.2.1. If you want to change the route or the colors, you'll need an Apple silicon Mac with Metal and hardware support for HEVC Main 10 temporal layers. You'll also need Xcode Command Line Tools, Python 3, an internet connection and about 20 GB of free space.
 
 ```sh
 git clone https://github.com/jonathanlinford/roman-aerial.git
@@ -23,22 +46,17 @@ cd roman-aerial
 open Renderer/Roman-30.mov
 ```
 
-The first run fetches a wide image from NASA and caches detail tiles from STScI. It renders 108,000 unique frames. You can watch the result in QuickTime without changing any wallpaper settings.
-
-## Use it as an Aerial
-
-**Optional, experimental, macOS 27 only.** The installer edits the current user’s undocumented Aerials catalog. It supports a linked wallpaper and screen saver with no per-display or per-Space overrides. Close System Settings first. Keep this folder in place while Roman is installed.
-
-Run `./Install.command` from the repository root. It creates a thumbnail, backs up the catalog and current selection, adds Roman, selects it for both surfaces, and restarts the user’s wallpaper processes. Press Control–Command–Q to try it. No administrator access or login item is required.
-
-Run `./Restore.command` to remove the custom entry and restore the previous selection if Roman is still active. Backups live in `~/Library/Application Support/Roman Aerial/`. A macOS update can replace the catalog or change its format.
+The first run downloads the wide shot from NASA and saves the higher resolution tiles from STScI. It takes 108,000 frames to get back to the start.
 
 ## How the flight works
 
-- [90 camera control points](Renderer/route.csv) give the center X, center Y and view width in original mosaic pixels. A periodic cubic spline connects them at 20-second intervals and matches motion at the loop boundary.
-- [The renderer](Renderer/Render.swift) blends overlapping resolutions as it zooms. The narrowest view is 3,968 source pixels across for 3,840 output pixels.
-- [The Metal shader](Renderer/Flight.metal) converts the published SDR composite into a Rec. 2020 PQ grade with highlights up to 1,000 nits. Brightness is an artistic interpretation. No artificial stars or simulated depth were added.
-- VideoToolbox encodes HEVC Main 10 with a 15 fps base layer. The extra temporal layers let the system slow down on unlock.
+I wanted to zoom in as far as I could without ever going below 4K. At 11:32, [the renderer](Renderer/Render.swift) has 3,968 pixels across to work with. A 4K screen needs 3,840. As the camera gets closer, it switches to more detailed tiles.
+
+[The route](Renderer/route.csv) has 90 rows. Each row gives the center of the frame (x, y) and its width in pixels from the original mosaic. I spaced the points 20 seconds apart and used a periodic cubic spline so the camera comes back to the start at the same speed and in the same direction.
+
+The published image is SDR. I used [a Metal shader](Renderer/Flight.metal) to bring the highlights up to 1,000 nits on an HDR display. That's my take on how it should look. All the stars are in the original picture.
+
+The video uses Rec. 2020 PQ. VideoToolbox encodes it as HEVC Main 10 with a 15 fps base layer. The extra temporal layers are what let macOS slow it down when you log in.
 
 ## Credits
 
@@ -46,4 +64,4 @@ Image by NASA, STScI, Caltech/IPAC. Image processing by Alyssa Pagan (STScI), Jo
 
 [Original image and permissions](https://www.stsci.edu/contents/media/images/01M8PYYY8JHFNCGTSHXPYW0YYF) · [STScI content use policy](https://www.stsci.edu/copyright) · [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/)
 
-The installation approach draws on [AerialSwap’s technical notes](https://github.com/mxpalm/AerialSwap/blob/main/docs/TECHNICAL.md). This is an independent project with no affiliation with or endorsement by NASA, STScI, Caltech or Apple.
+I used [AerialSwap’s technical notes](https://github.com/mxpalm/AerialSwap/blob/main/docs/TECHNICAL.md) to figure out how to get macOS to play the video. I made this independently. NASA, STScI, Caltech and Apple haven't sponsored or endorsed it.

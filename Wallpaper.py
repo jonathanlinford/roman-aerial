@@ -45,7 +45,7 @@ def dump(obj):
     return plistlib.dumps(obj,fmt=plistlib.FMT_BINARY,sort_keys=False)
 def main():
     if platform.system() != 'Darwin' or platform.mac_ver()[0].split('.')[0] != '27':
-        raise SystemExit('This installer targets macOS 27. You can still play the movie directly.')
+        raise SystemExit('The installer needs macOS 27. You can still open the movie in QuickTime.')
     mode=sys.argv[1]
     if mode not in ('install','restore'): raise ValueError(mode)
     original=catalog.read_bytes()
@@ -53,9 +53,9 @@ def main():
     data=json.loads(original)
     prefs=plistlib.loads(old)
     if mode == 'restore' and not (back/store.name).is_file():
-        raise SystemExit('No saved wallpaper selection found.')
+        raise SystemExit('I couldn’t find your previous wallpaper settings.')
     if any(prefs.get(k) for k in ('Spaces','Displays')) or any(prefs[k]['Type']!='linked' for k in ('AllSpacesAndDisplays','SystemDefault')):
-        raise RuntimeError('Wallpaper layout changed. Preserving current settings.')
+        raise RuntimeError('I left your settings alone. Use the same linked wallpaper and screen saver on every display and Space first.')
     if mode=='install':
         if not movie.exists() or not poster.exists(): raise RuntimeError('Missing movie or thumbnail')
         if not all(our_choice(prefs[k]['Linked']['Content']) for k in ('AllSpacesAndDisplays','SystemDefault')):
@@ -109,5 +109,6 @@ def main():
     if mode=='restore':
         for source,target in files:
             if target.exists() and tagged(target)==source.as_uri(): target.unlink()
-    print(mode,'submitted to WallpaperAgent. Backup:',back)
+    print('Asked macOS to use Roman.' if mode == 'install' else 'Removed Roman from your wallpaper choices.')
+    print('Your previous settings are in', back)
 if __name__=='__main__': main()
