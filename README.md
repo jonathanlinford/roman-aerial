@@ -6,7 +6,7 @@ So I made one of those Mac wallpapers that slowly pans and zooms while your comp
 
 I made the first loop five minutes long. That felt way too short, so this one's 30 minutes. It's 4K at 60 fps with 10-bit HDR.
 
-[Interactive map](https://jonathanlinford.github.io/roman-aerial/) · [See the screenshots](#what-it-looks-like)
+[**Download for Mac**](https://github.com/jonathanlinford/roman-aerial/releases/download/v1.0.0/Roman-Aerial-Mac.zip) · [Interactive map](https://jonathanlinford.github.io/roman-aerial/) · [See the screenshots](#what-it-looks-like)
 
 [![Map of the 30-minute flight through the Galactic Center. The cyan path passes the golden core at 02:55, a dark dust lane at 06:55, a blue-white star at 11:32, an amber star at 16:11, a blue star field at 21:55 and twin clusters at 26:10.](docs/flight-path.png)](https://jonathanlinford.github.io/roman-aerial/)
 
@@ -16,7 +16,11 @@ Those little gold boxes are the size of the whole screen when you're zoomed all 
 
 ## Get the movie
 
-I'm uploading the full 12.44 GB movie to [GitHub Releases](https://github.com/jonathanlinford/roman-aerial/releases). Until that's done, you can [render it on your Mac](#render-the-movie-yourself).
+[Grab the zip](https://github.com/jonathanlinford/roman-aerial/releases/download/v1.0.0/Roman-Aerial-Mac.zip), unzip it somewhere you want to keep it, and run `Download.command`. If you're already in Terminal, `python3 download.py` does the same thing.
+
+The movie's 12.44 GB, so I had to split it into [12 parts](https://github.com/jonathanlinford/roman-aerial/releases/tag/v1.0.0). The downloader puts them back together and checks the SHA-256 of each part and the finished movie. Run it again if the download gets interrupted. You'll need Python 3.9+, curl and about 16 GB of free space.
+
+If you just want to watch it, open `Renderer/Roman-30.mov` in QuickTime. Downloading it leaves your wallpaper alone.
 
 ## Use it as an Aerial
 
@@ -24,7 +28,7 @@ This part's experimental. I built it for macOS 27. Apple doesn't have a public w
 
 You'll need Xcode Command Line Tools. The installer expects your wallpaper and screen saver to be linked, with the same settings across displays and Spaces.
 
-1. Close System Settings and run `./Install.command` from the project folder. It'll back up your settings, make a thumbnail, set Roman as your wallpaper and screen saver, and restart the wallpaper processes.
+1. Close System Settings and run `./Install.command` from the folder you unzipped. It'll back up your settings, make a thumbnail, set Roman as your wallpaper and screen saver, and restart the wallpaper processes.
 2. Press Control–Command–Q to lock your Mac. Give it a few seconds, then log back in.
 
 Leave the folder where it is while you're using the wallpaper. You don't need an admin password, and nothing gets added to your login items.
