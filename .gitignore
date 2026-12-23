@@ -1,0 +1,15 @@
+.DS_Store
+*.mov
+*.part*
+*.log
+*.plist
+*.tar
+*.zip
+*.tmp
+__pycache__/
+Renderer/source/
+Renderer/tiles/
+Renderer/Preview.png
+Renderer/Sequence.png
+Original wallpaper/
+downloads/
