@@ -4,11 +4,13 @@ A 30-minute flight through the center of the Milky Way for the macOS lock screen
 
 Every star comes from [one 10.5-gigapixel mosaic](https://science.nasa.gov/asset/roman/galactic-center/) by NASA’s Nancy Grace Roman Space Telescope. The camera follows a continuous loop in **4K at 60 fps with 10-bit HDR**.
 
-[![Map of the 30-minute flight through the Galactic Center. The cyan path passes the golden core at 02:55, a dark dust lane at 06:55, a blue-white star at 11:32, an amber star at 16:11, a blue star field at 21:55 and twin clusters at 26:10.](docs/flight-path.png)](docs/flight-path.png)
+[![Map of the 30-minute flight through the Galactic Center. The cyan path passes the golden core at 02:55, a dark dust lane at 06:55, a blue-white star at 11:32, an amber star at 16:11, a blue star field at 21:55 and twin clusters at 26:10.](docs/flight-path.png)](https://jonathanlinford.github.io/roman-aerial/)
 
 The cyan line tracks the center of the frame. The dashed rectangle is the opening view. Each small gold box shows the entire 4K frame at the closest approach.
 
-[Download the interactive map](https://raw.githubusercontent.com/jonathanlinford/roman-aerial/main/docs/index.html) and open it in a browser. Select a landmark, drag the timeline, or play the whole trip in one minute at 30×. The map works offline.
+[Explore the interactive flight map](https://jonathanlinford.github.io/roman-aerial/) · [View the full-size PNG](docs/flight-path.png)
+
+Select a landmark, drag the timeline, or play the whole trip in one minute at 30×. The [standalone map](docs/index.html) also works offline.
 
 ## Render the movie
 
